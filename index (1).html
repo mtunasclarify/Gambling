@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>BookieVerse Lite</title>
+<style>
+body { font-family: Arial; background:#0f172a; color:white; padding:30px }
+input,button { padding:8px; margin:4px }
+button { cursor:pointer }
+.card { background:#1e293b; padding:20px; border-radius:10px; max-width:400px }
+</style>
+</head>
+<body>
+
+<h1>BookieVerse Lite</h1>
+
+<div class="card">
+<h3>Signup / Login</h3>
+<input id="u" placeholder="username"><br>
+<input id="p" placeholder="password" type="password"><br>
+<button onclick="signup()">Signup</button>
+<button onclick="login()">Login</button>
+
+<p id="status"></p>
+<p id="balance"></p>
+</div>
+
+<script>
+let token="";
+
+async function signup(){
+  const r = await fetch("/api/auth/signup",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username:u.value,password:p.value})
+  });
+  status.innerText="Signup complete";
+}
+
+async function login(){
+  const r = await fetch("/api/auth/login",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username:u.value,password:p.value})
+  });
+  const d = await r.json();
+  token=d.token;
+  loadMe();
+}
+
+async function loadMe(){
+  const r = await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
+  const d = await r.json();
+  balance.innerText="Balance: $"+d.balance;
+}
+</script>
+
+</body>
+</html>
